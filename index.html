@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Monitor de Backpressure Round-Robin</title>
+    <style>
+      :root {
+        --bg: #0f111a;
+        --card-bg: #1a1c2a;
+        --accent: #00e676;
+        --text: #e0e0e0;
+      }
+      body {
+        font-family: "Segoe UI", Tahoma, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        margin: 0;
+        padding: 20px;
+      }
+
+      .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: var(--card-bg);
+        padding: 15px 25px;
+        border-radius: 12px;
+        margin-bottom: 25px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        border: 1px solid #333;
+      }
+      .stats {
+        font-family: monospace;
+        font-size: 1.2rem;
+        font-weight: bold;
+      }
+
+      /* Layout Principal */
+      .painel-global {
+        display: flex;
+        flex-direction: column;
+      }
+      .painel-filas {
+        display: flex;
+        flex-direction: row;
+        gap: 20px;
+        justify-content: center;
+      }
+      .painel-ordem {
+        background: rgba(255, 255, 255, 0.03);
+        padding: 20px;
+        border-radius: 15px;
+        border: 1px dashed #444;
+        margin-bottom: 10px;
+      }
+
+      #ordem-entrada {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 20px;
+      }
+      .secao {
+        background: rgba(255, 255, 255, 0.03);
+        padding: 20px;
+        border-radius: 15px;
+        border: 1px dashed #444;
+        flex-basis: 50%;
+      }
+      h2 {
+        text-align: center;
+        font-size: 1.2rem;
+        color: #aaa;
+        text-transform: uppercase;
+        margin-top: 0;
+      }
+
+      /* Grid de Colunas por Tipo */
+      .grid-tipos {
+        display: flex;
+        flex-direction: row;
+        gap: 10px;
+      }
+      .coluna-tipo {
+        background: var(--card-bg);
+        border-radius: 8px;
+        padding: 10px 5px;
+        min-height: 400px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        border: 1px solid #2d2d2d;
+      }
+      .coluna-tipo h3 {
+        font-size: 0.9rem;
+        margin: 0 0 10px 0;
+        color: var(--accent);
+        border-bottom: 1px solid #333;
+        width: 100%;
+        text-align: center;
+        padding-bottom: 5px;
+      }
+
+      /* Estilo dos Cards de Processo */
+      .processo {
+        width: 90%;
+        padding: 6px;
+        margin-bottom: 6px;
+        border-radius: 4px;
+        font-size: 0.75rem;
+        text-align: center;
+        font-weight: bold;
+        transition: all 0.3s;
+        background: #3949ab;
+      }
+      .p-fila {
+        background: #3949ab;
+        border-left: 3px solid #1a237e;
+        color: #fff;
+      }
+
+      .p-buffer {
+        background-color: #f5f105;
+        border-left: 3px solid #f58a10;
+        color: #fff;
+      }
+
+      @keyframes pulse {
+        0% {
+          opacity: 0.8;
+        }
+        50% {
+          opacity: 1;
+        }
+        100% {
+          opacity: 0.8;
+        }
+      }
+      .vazio {
+        color: #444;
+        font-style: italic;
+        font-size: 0.7rem;
+        margin-top: 20px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="header">
+      <div style="font-size: 1.5rem; font-weight: bold">
+        RR BACKPRESSURE <span style="color: var(--accent)">SYSTEM</span>
+      </div>
+      <div class="stats">
+        FILA BANCO: <span id="count-f" style="color: #ffb74d">0</span> | POOL
+        ATIVO: <span id="count-p" style="color: var(--accent)">0</span>/<span
+          id="pool"
+          >0</span
+        >
+      </div>
+    </div>
+    <!-- <div>
+      <span style="font-size: 0.8rem">
+        <span> Ordem entrada: </span><span id="ordem-entrada"></span>
+        <br>
+    </div> -->
+    <div class="painel-global">
+      <div class="painel-ordem">
+        <div id="ordem-entrada"></div>
+      </div>
+      <div class="painel-filas">
+        <div class="secao">
+          <h2>📥 Espera</h2>
+          <div id="grid-fila" class="grid-tipos"></div>
+        </div>
+
+        <div class="secao">
+          <h2>⚙️ Em Execução</h2>
+          <div id="grid-exec" class="grid-tipos"></div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      function renderizarColunas(
+        containerId,
+        tipos,
+        dadosAgrupados,
+        classeCss,
+      ) {
+        const container = document.getElementById(containerId);
+        container.innerHTML = "";
+
+        tipos.forEach((t) => {
+          const lista = dadosAgrupados[t] || [];
+          let htmlProcessos = lista
+            .map(
+              (p) => `<div class="processo ${classeCss}">
+                        ID: ${p.id}
+                        <br><span style="font-size:0.6rem">⏳ ${p.tempo_restante ?? 0}s</span>
+                    </div>
+                `,
+            )
+            .join("");
+
+          if (lista.length === 0)
+            htmlProcessos = '<div class="vazio">Ocioso</div>';
+
+          container.innerHTML += `
+                    <div class="coluna-tipo">
+                        <h3>TIPO ${t} (${lista.length})</h3>
+                        ${htmlProcessos}
+                    </div>
+                `;
+        });
+      }
+
+      function atualizar() {
+        //fetch("http://localhost:5000/status")
+        fetch("http://localhost:8080/mvp/backpressure/status")
+          .then((res) => res.json())
+          .then((data) => {
+            document.getElementById("count-f").innerText = data.total_f;
+            document.getElementById("count-p").innerText = data.total_p;
+            document.getElementById("pool").innerText = data.pool;
+            document.getElementById("ordem-entrada").innerHTML =
+              data.ordem_entrada
+                .map(
+                  (p) => `<div class="processo p-ordem">
+                     ${p.tipo}: ${p.id}
+                    </div>
+                `,
+                )
+                .join("") || "Vazio";
+
+            // renderizarColunas("grid-fila", data.tipos, data.fila, "p-fila");
+            renderizarColunas("grid-fila", data.tipos, data.buffer, "p-buffer");
+            renderizarColunas(
+              "grid-exec",
+              data.tipos,
+              data.executando,
+              "p-exec",
+            );
+          })
+          .catch((err) => console.error("Erro na atualização:", err));
+      }
+
+      setInterval(atualizar, 1000);
+      atualizar(); // Carga inicial
+    </script>
+  </body>
+</html>

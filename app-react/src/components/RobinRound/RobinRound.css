@@ -1,0 +1,21 @@
+.p-fila {
+  background-color: #3949ab;
+  border-left: 3px solid #1a237e;
+  color: #fff;
+}
+
+.p-buffer {
+  background-color: #f5a905fc;
+  border-left: 3px solid #f56b0d;
+  color: #fff;
+}
+
+hr.em-fila {
+  background-color: #3949ab;
+  border-color: #3949ab;
+}
+
+hr.em-buffer {
+  background-color: #f5a905fc;
+  border-color: #f5a905fc;
+}
