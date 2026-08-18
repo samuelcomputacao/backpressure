@@ -4,12 +4,12 @@ services:
   # Banco de dados H2
   h2:
     image: oscarfonts/h2:latest
-    container_name: h2-database
+    container_name: h2-bp
     ports:
       - "1521:1521"
       - "8082:81"
     environment:
-      - H2_OPTIONS=-web -webAllowOthers -tcp -tcpAllowOthers -browser
+      - H2_OPTIONS=-web -webAllowOthers -tcp -tcpAllowOthers -ifNotExists
     volumes:
       - h2-data:/opt/h2-data
     networks:
@@ -18,19 +18,19 @@ services:
   # Redis
   redis:
     image: redis:7-alpine
-    container_name: redis-cache
+    container_name: redis-bp
     ports:
       - "6379:6379"
     volumes:
       - redis-data:/data
     networks:
       - app-network
-    command: redis-server --appendonly yes
+    command: redis-server --appendonly yes --requirepass 12345
 
   # RabbitMQ
   rabbit:
     image: rabbitmq:3-management-alpine
-    container_name: rabbitmq-broker
+    container_name: rabbitmq-bp
     ports:
       - "5672:5672"
       - "15672:15672"
@@ -52,12 +52,12 @@ services:
     build:
       context: ./api
       dockerfile: Dockerfile
-    container_name: api-service
+    container_name: api-bp
     ports:
       - "8080:8080"
     environment:
       # H2
-      - SPRING_DATASOURCE_URL=jdbc:h2:tcp://h2:9092/~/testdb
+      - SPRING_DATASOURCE_URL=jdbc:h2:tcp://h2:1521/./monitor_db;IFEXISTS=FALSE
       - SPRING_DATASOURCE_DRIVER_CLASS_NAME=org.h2.Driver
       - SPRING_DATASOURCE_USERNAME=sa
       - SPRING_DATASOURCE_PASSWORD=
@@ -65,6 +65,10 @@ services:
       # Redis
       - SPRING_REDIS_HOST=redis
       - SPRING_REDIS_PORT=6379
+      - SPRING_REDIS_PASSWORD=12345
+      - SPRING_DATA_REDIS_HOST=redis
+      - SPRING_DATA_REDIS_PORT=6379
+      - SPRING_DATA_REDIS_PASSWORD=12345
 
       # RabbitMQ
       - SPRING_RABBITMQ_HOST=rabbit
@@ -72,7 +76,7 @@ services:
       - SPRING_RABBITMQ_USERNAME=guest
       - SPRING_RABBITMQ_PASSWORD=guest
 
-      - TAMANHO_POOL=100
+      - TAMANHO_POOL=10
 
       - SPRING_PROFILES_ACTIVE=docker
       - JAVA_OPTS=-Xmx512m -Xms256m
@@ -95,11 +99,11 @@ services:
     build:
       context: ./app-react
       dockerfile: Dockerfile
-    container_name: react-app
+      args:
+      - VITE_API_URL=http://localhost:8080/mvp
+    container_name: react-app-bp
     ports:
-      - "5671:5671"
-    environment:
-      - VITE_API_URL=http://api:8080
+      - "3000:80"
     networks:
       - app-network
     restart: unless-stopped

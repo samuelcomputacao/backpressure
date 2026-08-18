@@ -52,8 +52,8 @@ public class Config {
     public Executor defaultExecutor() {
         ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
         executor.setThreadNamePrefix("defaultExecExecutor-");
-        executor.setCorePoolSize(6);
-        executor.setMaxPoolSize(6);
+        executor.setCorePoolSize(tamanhoPoll);
+        executor.setMaxPoolSize(tamanhoPoll);
         executor.setKeepAliveSeconds(30);
         executor.setAllowCoreThreadTimeOut(true);
 

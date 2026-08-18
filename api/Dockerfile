@@ -3,35 +3,37 @@ FROM gradle:8.5-jdk21-alpine AS build
 
 WORKDIR /app
 
-# Copia os arquivos do Gradle primeiro (para cache de dependências)
+# Copia os arquivos do Gradle primeiro para otimizar o cache de camadas
 COPY build.gradle settings.gradle ./
 COPY gradle ./gradle
 COPY gradlew ./
 
-# Baixa as dependências (cache)
-RUN gradle dependencies --no-daemon
+RUN chmod +x gradlew
 
-# Copia o código fonte
+# Baixa as dependências sem compilar
+RUN ./gradlew dependencies --no-daemon
+
+# Copia o código-fonte
 COPY src ./src
 
-# Build da aplicação
-RUN gradle build --no-daemon -x test
+# Build da aplicação ignorando testes unitários
+RUN ./gradlew bootJar --no-daemon -x test
 
 # Estágio de execução
-FROM openjdk:21-jdk-slim
+FROM eclipse-temurin:21-jre-alpine
 
 WORKDIR /app
 
-# Copia o JAR gerado do estágio de build
-COPY --from=build /app/build/libs/*.jar app.jar
+# Cria o usuário não-root ANTES de copiar os arquivos
+RUN addgroup -S appgroup && adduser -S appuser -G appgroup
 
-# Cria um usuário não-root para segurança
-RUN addgroup --system --gid 1001 appuser && \
-    adduser --system --uid 1001 --gid 1001 appuser
+# Copia o JAR do estágio de build ajustando a propriedade (chown)
+COPY --from=build /app/build/libs/*[!-plain].jar app.jar
+RUN chown appuser:appgroup app.jar
 
+# Define o usuário não-root para execução
 USER appuser
 
 EXPOSE 8080
 
-ENTRYPOINT ["java", "-jar", "app.jar"]
 ENTRYPOINT ["java", "-jar", "app.jar"]
