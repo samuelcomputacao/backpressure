@@ -268,7 +268,7 @@ const Dashboard = () => {
         <PoolExecucao processos={processos} />
         <Grafico
           data={data}
-          title="Quantidade de Processos no Pool"
+          title="Quantidade de Processos no dbms scheduler"
           x={["total"]}
         />
         <Grafico

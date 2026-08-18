@@ -1,5 +1,12 @@
 import Box from "@mui/material/Box";
-import { LineChart } from "@mui/x-charts";
+import {
+  ChartsContainer,
+  ChartsReferenceLine,
+  ChartsXAxis,
+  ChartsYAxis,
+  LineChart,
+  LinePlot,
+} from "@mui/x-charts";
 import { cores } from "../../utils/constants";
 import QueryStatsIcon from "@mui/icons-material/QueryStats";
 
@@ -24,8 +31,6 @@ const Grafico = ({ data, x, title }) => {
       color: cores[index % cores.length],
     };
   });
-
-  console.log(title, series);
 
   return (
     <div className="secao">

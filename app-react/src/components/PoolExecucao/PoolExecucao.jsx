@@ -19,12 +19,12 @@ const PoolExecucao = ({ processos }) => {
             <hr className="executando" /> Executando
           </span>
           <span className="item-legenda">
-            <hr className="agendado" /> Agendado dentro do Pool
+            <hr className="agendado" /> Agendado
           </span>
         </div>
         <h2>
           <SettingsOutlinedIcon />
-          Em Execução
+          DBMS SCHEDULER
         </h2>
       </div>
 

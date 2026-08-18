@@ -174,7 +174,7 @@ const Configuracoes = ({ handleUpdateConfiguracao, configuracao }) => {
                   <TableHead>
                     <TableRow>
                       <TableCell>Tipo Processo</TableCell>
-                      <TableCell align="right">Prioridade</TableCell>
+                      <TableCell align="right">Tamanho do Buffer</TableCell>
                       <TableCell align="right">Limite (%)</TableCell>
                     </TableRow>
                   </TableHead>
@@ -197,6 +197,7 @@ const Configuracoes = ({ handleUpdateConfiguracao, configuracao }) => {
                             value={prioridade[row.name] ?? row.prioridade}
                             sx={{ width: "200px" }}
                             onChange={(a) =>
+                              Number.parseInt(a.target.value) < 4 &&
                               setPrioridade({
                                 ...prioridade,
                                 [row.name]: Number.parseInt(a.target.value),
@@ -212,9 +213,10 @@ const Configuracoes = ({ handleUpdateConfiguracao, configuracao }) => {
                             value={limite[row.name] ?? row.limite}
                             sx={{ width: "200px" }}
                             onChange={(a) =>
+                              Number.parseFloat(a.target.value) <= 100 &&
                               setLimite({
                                 ...limite,
-                                [row.name]: Number.parseInt(a.target.value),
+                                [row.name]: Number.parseFloat(a.target.value),
                               })
                             }
                             error={!!error?.[`limite-${row.name}`]}

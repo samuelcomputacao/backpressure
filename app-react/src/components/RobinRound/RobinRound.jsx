@@ -22,12 +22,13 @@ const RobinRound = ({ processos }) => {
           </span>
         </div>
         <h2>
-          <PsychologyOutlinedIcon /> Robin Round
+          <PsychologyOutlinedIcon /> Round Robin
         </h2>
       </div>
 
       <div className="grid-tipos">
         {Object.keys(processos)
+          .filter((p) => p != "G1")
           .sort()
           .slice(0, 100)
           .map((tipo) => {
@@ -38,7 +39,8 @@ const RobinRound = ({ processos }) => {
             return (
               <div className="coluna-tipo">
                 <h3>
-                  TIPO {tipo} ({enfileirados.length + emBuffer.length})
+                  TIPO {tipo} ({emBuffer.length}/
+                  {enfileirados.length + emBuffer.length})
                 </h3>
                 <div className="buffer">
                   {emBuffer.length > 0 ? (
