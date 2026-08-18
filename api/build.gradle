@@ -1,0 +1,47 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '3.1.4' // Use a versão mais recente
+    id 'io.spring.dependency-management' version '1.1.5'
+    id 'org.jetbrains.kotlin.jvm'
+}
+
+group = 'com.example'
+version = '0.0.1-SNAPSHOT'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21) // Ou a sua versão de preferência
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // Essencial para uma aplicação web Spring Boot
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+
+    // Dependência para integrar o Redis
+    implementation 'org.springframework.boot:spring-boot-starter-data-redis'
+    implementation("org.springframework.integration:spring-integration-redis")
+    implementation 'org.springframework.boot:spring-boot-starter-amqp'
+    implementation 'org.springframework.boot:spring-boot-starter-websocket'
+    implementation 'org.redisson:redisson-spring-boot-starter:3.27.2'
+
+    implementation 'net.javacrumbs.shedlock:shedlock-spring:6.3.1'
+
+    implementation 'org.projectlombok:lombok'
+    compileOnly 'org.projectlombok:lombok'
+    annotationProcessor 'org.projectlombok:lombok'
+
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk8"
+
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    runtimeOnly 'com.h2database:h2'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}

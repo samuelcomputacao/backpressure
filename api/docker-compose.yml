@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  h2:
+    image: oscarfonts/h2
+    container_name: h2-bp
+    ports:
+      - "1521:1521" # Porta TCP de dados
+      - "8082:81"
+    environment:
+      - H2_OPTIONS=-tcp -tcpAllowOthers -webAllowOthers -ifNotExists
+    volumes:
+      - ./h2data:/opt/h2-data
+  redis:
+    image: redis:7.0-alpine # Imagem oficial do Redis
+    container_name: redis-bp
+    ports:
+      # Mapeia a porta do container (6379) para a sua máquina (6379)
+      - "6379:6379"
+    command: redis-server --appendonly yes --requirepass 12345
+    volumes:
+      # Persiste os dados do Redis no seu sistema de arquivos local
+      - redis_data:/data
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq-bp
+    ports:
+      # Porta do protocolo AMQP (usada pelas aplicações)
+      - "5672:5672"
+      # Porta da Interface de Gerenciamento (Dashboard)
+      - "15672:15672"
+    environment:
+      - RABBITMQ_DEFAULT_USER=admin
+      - RABBITMQ_DEFAULT_PASS=admin123
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+
+volumes:
+  redis_data:
+  rabbitmq_data:
+  h2data:
