@@ -17,7 +17,7 @@ import "./Dashboard.css";
 import { statusPool, tipos } from "../../utils/constants";
 import { agrupaDados } from "../../utils/utils";
 
-const BASE_URL = "http://localhost:8080/mvp";
+const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:8080/mvp";
 const URL = `${BASE_URL}/backpressure`;
 const WS_URL = `${BASE_URL}/ws`;
 

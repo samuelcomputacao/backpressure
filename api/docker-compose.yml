@@ -1,4 +1,4 @@
-version: '3.8'
+version: "3.8"
 
 services:
   h2:
@@ -30,8 +30,8 @@ services:
       # Porta da Interface de Gerenciamento (Dashboard)
       - "15672:15672"
     environment:
-      - RABBITMQ_DEFAULT_USER=admin
-      - RABBITMQ_DEFAULT_PASS=admin123
+      - RABBITMQ_DEFAULT_USER=guest
+      - RABBITMQ_DEFAULT_PASS=guest
     volumes:
       - rabbitmq_data:/var/lib/rabbitmq
 

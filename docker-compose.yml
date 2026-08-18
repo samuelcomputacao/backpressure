@@ -1,0 +1,117 @@
+version: "3.8"
+
+services:
+  # Banco de dados H2
+  h2:
+    image: oscarfonts/h2:latest
+    container_name: h2-database
+    ports:
+      - "1521:1521"
+      - "8082:81"
+    environment:
+      - H2_OPTIONS=-web -webAllowOthers -tcp -tcpAllowOthers -browser
+    volumes:
+      - h2-data:/opt/h2-data
+    networks:
+      - app-network
+
+  # Redis
+  redis:
+    image: redis:7-alpine
+    container_name: redis-cache
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    networks:
+      - app-network
+    command: redis-server --appendonly yes
+
+  # RabbitMQ
+  rabbit:
+    image: rabbitmq:3-management-alpine
+    container_name: rabbitmq-broker
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      - RABBITMQ_DEFAULT_USER=guest
+      - RABBITMQ_DEFAULT_PASS=guest
+    volumes:
+      - rabbit-data:/var/lib/rabbitmq
+    networks:
+      - app-network
+    healthcheck:
+      test: ["CMD", "rabbitmqctl", "status"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  # API com Java 21 e Gradle
+  api:
+    build:
+      context: ./api
+      dockerfile: Dockerfile
+    container_name: api-service
+    ports:
+      - "8080:8080"
+    environment:
+      # H2
+      - SPRING_DATASOURCE_URL=jdbc:h2:tcp://h2:9092/~/testdb
+      - SPRING_DATASOURCE_DRIVER_CLASS_NAME=org.h2.Driver
+      - SPRING_DATASOURCE_USERNAME=sa
+      - SPRING_DATASOURCE_PASSWORD=
+
+      # Redis
+      - SPRING_REDIS_HOST=redis
+      - SPRING_REDIS_PORT=6379
+
+      # RabbitMQ
+      - SPRING_RABBITMQ_HOST=rabbit
+      - SPRING_RABBITMQ_PORT=5672
+      - SPRING_RABBITMQ_USERNAME=guest
+      - SPRING_RABBITMQ_PASSWORD=guest
+
+      - TAMANHO_POOL=100
+
+      - SPRING_PROFILES_ACTIVE=docker
+      - JAVA_OPTS=-Xmx512m -Xms256m
+
+    depends_on:
+      h2:
+        condition: service_started
+      redis:
+        condition: service_started
+      rabbit:
+        condition: service_healthy
+    networks:
+      - app-network
+    restart: unless-stopped
+    volumes:
+      - gradle-cache:/home/gradle/.gradle
+
+  # Aplicação React com Node 22 e Yarn
+  app-react:
+    build:
+      context: ./app-react
+      dockerfile: Dockerfile
+    container_name: react-app
+    ports:
+      - "5671:5671"
+    environment:
+      - VITE_API_URL=http://api:8080
+    networks:
+      - app-network
+    restart: unless-stopped
+    depends_on:
+      - api
+
+networks:
+  app-network:
+    driver: bridge
+
+volumes:
+  h2-data:
+  redis-data:
+  rabbit-data:
+  gradle-cache:
