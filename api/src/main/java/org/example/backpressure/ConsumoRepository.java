@@ -12,7 +12,7 @@ public interface ConsumoRepository extends JpaRepository<ConsumoPool, Long> {
     // Busca dados recentes para o gráfico
     List<ConsumoPool> findByTimestampAfter(LocalDateTime tempo);
 
-    List<ConsumoPool> findAllByOrderByTimestampAsc();
+    List<ConsumoPool> findByTimestampGreaterThanEqualOrderByTimestamp(LocalDateTime inicio);
 
     // Método para limpeza de dados antigos (Manutenção)
     void deleteByTimestampBefore(LocalDateTime tempo);

@@ -75,8 +75,10 @@ const Simulador = () => {
     if (Object.values(error).some((e) => e)) return;
     setEnviandoSimulacao(true);
     const payload = montaPayload();
+    const BASE_URL =
+      import.meta.env.VITE_API_URL || "http://localhost:8080/mvp";
     axios
-      .post("http://localhost:8080/mvp/backpressure/simulacao", payload)
+      .post(`${BASE_URL}/backpressure/simulacao`, payload)
       .then(() => {
         setOpenSuccess(true);
       })

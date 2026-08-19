@@ -65,8 +65,10 @@ const Configuracoes = ({ handleUpdateConfiguracao, configuracao }) => {
     if (Object.values(error).some((e) => e)) return;
     setEnviandoConfiguracao(true);
     const payload = montaPayload();
+    const BASE_URL =
+      import.meta.env.VITE_API_URL || "http://localhost:8080/mvp";
     axios
-      .post("http://localhost:8080/mvp/backpressure/configuracao", payload)
+      .post(`${BASE_URL}/backpressure/configuracao`, payload)
       .then(() => {
         setOpenSuccess(true);
       })

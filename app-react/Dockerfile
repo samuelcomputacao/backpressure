@@ -1,15 +1,17 @@
-FROM node:22-alpine AS build
-
-# Argumento para URL da API
-ARG VITE_API_URL
-ENV VITE_API_URL=$VITE_API_URL
+FROM node:22-slim AS build
 
 WORKDIR /app
 
 COPY package.json yarn.lock ./
-RUN yarn install --frozen-lockfile
+
+RUN --mount=type=cache,target=/root/.yarn \
+yarn install --frozen-lockfile --network-timeout 600000
 
 COPY . .
+
+ARG VITE_API_URL
+ENV VITE_API_URL=$VITE_API_URL
+
 RUN yarn build
 
 FROM nginx:alpine

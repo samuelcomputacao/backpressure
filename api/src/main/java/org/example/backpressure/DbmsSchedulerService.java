@@ -3,7 +3,6 @@ package org.example.backpressure;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
@@ -76,7 +75,8 @@ public class DbmsSchedulerService {
     @Scheduled(fixedDelay = 1000, initialDelay = 1000)
     public void sendConsumoPool() {
         if (configuracao.isPaused()) return;
-        template.convertAndSend("/bp/data-prc", repository.findAllByOrderByTimestampAsc());
+        LocalDateTime doisMinutosAtras = LocalDateTime.now().minusMinutes(2);
+        template.convertAndSend("/bp/data-prc", repository.findByTimestampGreaterThanEqualOrderByTimestamp(doisMinutosAtras));
     }
 
     public Map<String, Long> getUsoAtual() {
