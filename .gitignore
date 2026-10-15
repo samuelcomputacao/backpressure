@@ -4,3 +4,4 @@ api/.gradle/
 api/build/
 
 app-react/node_modules/
+app-react/dist/

@@ -1,0 +1,15 @@
+Contexto:
+
+Este projeto é uma poc do mecanismo de backpressure desenvolvido pela nossa equipe.
+Ele é utilizado durante apresentações para passar a lógioca de funcionamento do nosso mecanismo.
+
+Problema:
+
+- Essa abordagem de utilização de docker compose ta muito complexa, preciso passar esse projeto para gerentes apresentarem e eles não tem o docker instalado, resultando em inviabilidade.
+- Gostaria de transformar esse projeto backpressure um um simples executável, um arquivo único js para rodar no browser, ou algo simples que pudesse rodar em qualquer lugar.
+
+Requisitos: 
+- me dê propostas para resolver o problema
+- o front deve permanecer com o mesmo designe, não alterando o css
+- as funcionalidades devem permanecer as mesmas
+- pode alterar o back para incorporar no executável, desde que a lógica seja mantida.

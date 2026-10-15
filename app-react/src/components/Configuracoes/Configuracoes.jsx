@@ -17,8 +17,8 @@ import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
-import axios from "axios";
 import { useEffect, useState } from "react";
+import { axios } from "../../api/local";
 
 const Configuracoes = ({ handleUpdateConfiguracao, configuracao }) => {
   const [tamanhoPool, setTamanhoPool] = useState(0);
@@ -176,7 +176,7 @@ const Configuracoes = ({ handleUpdateConfiguracao, configuracao }) => {
                   <TableHead>
                     <TableRow>
                       <TableCell>Tipo Processo</TableCell>
-                      <TableCell align="right">Tamanho do Buffer</TableCell>
+                      <TableCell align="right">Prioridade</TableCell>
                       <TableCell align="right">Limite (%)</TableCell>
                     </TableRow>
                   </TableHead>

@@ -1,7 +1,5 @@
-import { Client } from "@stomp/stompjs";
-import axios from "axios";
 import { useEffect, useReducer, useState } from "react";
-import SockJS from "sockjs-client";
+import { axios, Client, SockJS } from "../../api/local";
 
 import FilterListAltIcon from "@mui/icons-material/FilterListAlt";
 import Stack from "@mui/material/Stack";
@@ -16,6 +14,7 @@ import RobinRound from "../RobinRound/RobinRound";
 import "./Dashboard.css";
 import { statusPool, tipos } from "../../utils/constants";
 import { agrupaDados } from "../../utils/utils";
+import { VELOCIDADES_PERMITIDAS, VELOCIDADE_PADRAO } from "../../engine/engine";
 
 const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:8080/mvp";
 const URL = `${BASE_URL}/backpressure`;
@@ -26,6 +25,7 @@ const Dashboard = () => {
   const [totalEmExecucao, setTotalEmExecucao] = useState(0);
   const [poolTotal, setPoolTotal] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [velocidade, setVelocidade] = useState(VELOCIDADE_PADRAO);
   const [configuracao, setConfiguracao] = useState({});
 
   const [data, setData] = useState({});
@@ -116,6 +116,7 @@ const Dashboard = () => {
       .then((response) => {
         const status = response.data;
         setPaused(status.configuracao?.paused);
+        setVelocidade(status.velocidade ?? VELOCIDADE_PADRAO);
         setConfiguracao(status.configuracao);
         dispatch({ type: "SET", processos: status.processos });
       })
@@ -189,6 +190,7 @@ const Dashboard = () => {
       .then((response) => {
         const status = response.data;
         setPaused(status.configuracao?.paused);
+        setVelocidade(status.velocidade ?? VELOCIDADE_PADRAO);
         setConfiguracao(status.configuracao);
         setData({});
         dispatch({ type: "SET", processos: status.processos });
@@ -197,6 +199,23 @@ const Dashboard = () => {
       .catch((error) => {
         console.error("Erro ao buscar tipos de processo:", error);
       });
+  };
+
+  const handleVelocidade = (valor) => {
+    axios
+      .post(`${URL}/velocidade`, { velocidade: valor })
+      .then((response) => {
+        setVelocidade(response.data.velocidade);
+      })
+      .catch((error) => {
+        console.error("Erro ao alterar velocidade:", error);
+      });
+  };
+
+  const mudaVelocidade = (passo) => {
+    const indice = VELOCIDADES_PERMITIDAS.indexOf(velocidade);
+    const nova = VELOCIDADES_PERMITIDAS[indice + passo];
+    if (nova !== undefined) handleVelocidade(nova);
   };
 
   return (
@@ -217,8 +236,7 @@ const Dashboard = () => {
             }}
           >
             <span>
-              FILA BANCO:{totalEmFila} | POOL ATIVO:{totalEmExecucao} /{" "}
-              {poolTotal}
+              EM FILA:{totalEmFila} | NO POOL:{totalEmExecucao} / {poolTotal}
             </span>
             <Stack spacing={2} direction="row" sx={{ margin: "10px 0px" }}>
               {!paused ? (
@@ -238,6 +256,29 @@ const Dashboard = () => {
                   Start
                 </Button>
               )}
+
+              <Button
+                variant="contained"
+                sx={{ backgroundColor: "#4371d6ff", color: "#fff" }}
+                disabled={VELOCIDADES_PERMITIDAS.indexOf(velocidade) <= 0}
+                aria-label="Reduzir velocidade"
+                onClick={() => mudaVelocidade(-1)}
+              >
+                −
+              </Button>
+              <span style={{ alignSelf: "center" }}>{velocidade}×</span>
+              <Button
+                variant="contained"
+                sx={{ backgroundColor: "#4371d6ff", color: "#fff" }}
+                disabled={
+                  VELOCIDADES_PERMITIDAS.indexOf(velocidade) >=
+                  VELOCIDADES_PERMITIDAS.length - 1
+                }
+                aria-label="Aumentar velocidade"
+                onClick={() => mudaVelocidade(1)}
+              >
+                +
+              </Button>
 
               <Button
                 variant="contained"
